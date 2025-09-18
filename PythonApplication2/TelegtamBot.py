@@ -1,0 +1,27 @@
+# coding: cp1251
+import telebot
+
+bot = telebot.TeleBot("<your-token>")
+users = {}
+
+@bot.message_handler(regexp="(\s+|^)[пѕnр–p]?[3«з¬Bвѕnпр–pPјaAаќoO0о]?[с—cCи»uUќoO0ојaAаыџу”yт“T]?[ѕпn][и»uUeEе≈][з«3][ƒдDd]\w*[\?\,\.\;\-]*|(\s+|^)[р–pPпѕn]?[р–pPоќoO0ајaAз«3]?[оќoO0и»uUајaAcCс—з«3т“Tу”y]?[Xx’х][у”y][й…е≈eEe€я9юё]\w*[\?\,\.\;\-]*|(\s+|^)[з«3][ајaA][лЋ][у”y][ппѕn]\w*[\?\,\.\;\-]*|(\s+|^)[бпѕnЅ6][лЋ][€я9]([дтƒ“DT]\w*)?[\?\,\.\;\-]*|(\s+|^)(([з«оќoO03]?[ајaAт“T]?[ъЏ]?)|(\w+[оќOo0е≈eE]))?[е≈eEи»uUЄ®][бЅ6пѕ]([ајaAи»uUу”y]\w*)?[\?\,\.\;\-]*")
+def handle_message(message):
+    if message.from_user.id in users:
+        users[message.from_user.id] = int(users[message.from_user.id]) + 1
+        if users[message.from_user.id] > 3:
+            try:
+                bot.kick_chat_member(message.chat.id, message.from_user.id)
+                bot.send_message(message.chat.id, "ѕользователь с именем " + str(message.from_user.first_name) + " удалЄн за несоблюдение правил беседы")
+                users[message.from_user.id] = 0
+            except Exception as ex:
+                bot.send_message(message.chat.id, str(ex))
+        elif users[message.from_user.id] == 3:
+            bot.send_message(message.chat.id, str(message.from_user.first_name) + ", у вас последнее предупреждение. Ќасто€тельно советую вам подбирать слова иначе € буду вынужден вас удалить из этой беседы!")
+        else:
+            bot.send_message(message.chat.id, str(message.from_user.first_name) + ", у вас уже " + str(users[message.from_user.id])
+                         + " предупреждени€!") 
+    else:
+        users[message.from_user.id] = 1
+        bot.send_message(message.chat.id, str(message.from_user.first_name) + ", у вас первое предупреждение за использование мата в сообщени€х данной беседы")
+
+bot.polling(none_stop=True)
